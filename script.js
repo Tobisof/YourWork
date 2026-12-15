@@ -361,12 +361,30 @@
   }
   const stopOf = (hash) => STOPS.findIndex((s) => `#${s.id}` === hash);
 
-  document.querySelector(".bar").addEventListener("click", (e) => {
+  // on phones the links sit behind the Menu button; anything else you do puts them away again
+  const bar = document.querySelector(".bar"), toggle = bar.querySelector(".toggle");
+  let openedAt = 0;
+  function showMenu(on) {
+    bar.classList.toggle("open", on);
+    toggle.setAttribute("aria-expanded", on);
+    openedAt = scrollY;
+  }
+  const menuOpen = () => bar.classList.contains("open");
+  bar.addEventListener("click", (e) => {
+    showMenu(!menuOpen() && toggle.contains(e.target));
     const i = stopOf(e.target.closest("a")?.hash);
     if (i < 0) return;
     e.preventDefault();
     go(i);
   });
+  // on document: Safari does not focus a button when it is tapped
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !menuOpen()) return;
+    showMenu(false);
+    toggle.focus();
+  });
+  bar.addEventListener("focusout", (e) => { if (e.relatedTarget && !bar.contains(e.relatedTarget)) showMenu(false); });
+  addEventListener("scroll", () => { if (menuOpen() && Math.abs(scrollY - openedAt) > 30) showMenu(false); }, { passive: true });
   addEventListener("hashchange", () => { const i = stopOf(location.hash); if (i >= 0 && i !== active) go(i); });
   addEventListener("scroll", () => {
     if (trip && Math.abs(scrollY - trip.goal) > 2) { trip = null; at = scrollY; } // the user took over
