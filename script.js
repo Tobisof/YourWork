@@ -21,7 +21,9 @@
     { id: "certs", layer: "front", wide: [1720, 395, 2040, 765], tall: [1786, 410, 1974, 760], at: [0.5, 0.5] },
     { id: "stack", layer: "far", wide: [1985, 770, 2395, 975], tall: [2082, 800, 2192, 968], at: [0.5, 0.85] },
     { id: "contact", layer: "mid", wide: [-400, 225, 2340, 1860], tall: [-60, 70, 900, 1860], at: [0.5, 1] },
+    { id: "game", layer: "far", wide: [2166, 846, 2170.6, 852.4], at: [0.5, 0.5], cover: 1.12 },
   ];
+  // cover: the box fills the whole screen instead of fitting in it, this many times over
   // how strongly a layer follows the camera; far things move less
   const DEPTH = { far: 0.9, mid: 1, front: 1.1 };
   const LIT_AT = STOPS.findIndex((s) => s.id === "certs");
@@ -29,6 +31,8 @@
   // Text fades in as the camera arrives at its stop. fade: also ignore clicks while faded out.
   // null = the edge of the visible frame at that stop, minus a small margin
   // hideAt: stop where the panel would only show as a cut-off corner
+  // goneAt: after this stop the panel is out of the way of the window behind it
+  // portal: a full-screen view seen only through this box
   // pan: if the text is taller than the screen, the camera travels down along it
   const PANELS = {
     top: { stop: 0, fade: 1, wide: [690, 300, 1700, 770], tall: [4, null, null, 565] },
@@ -39,8 +43,9 @@
     "plank-1": { stop: 3, wide: [752, 1016, 1480, 1104] },
     "plank-2": { stop: 3, wide: [752, 1130, 1480, 1218] },
     certs: { stop: 4, layer: "front", wide: [1786, 438, 1974, 738] },
-    stack: { stop: 5, layer: "far", hideAt: 4, wide: [2034, 780, 2336, 921], tall: [2086, null, 2188, 921] },
+    stack: { stop: 5, layer: "far", hideAt: 4, goneAt: 6, wide: [2034, 780, 2336, 921], tall: [2086, null, 2188, 921] },
     contact: { stop: 6, fade: 1, wide: [690, 300, 1700, 770], tall: [4, null, null, 565] },
+    game: { stop: 7, layer: "far", portal: 1, wide: [2166, 846, 2170.6, 852.4] },
   };
 
   // ---------- content ----------
@@ -167,7 +172,7 @@
   };
   function frame(stop) {
     const [x0, y0, x1, y1] = (tall && stop.tall) || stop.wide, [ax, ay] = stop.at;
-    const s = Math.min(W / (x1 - x0), H / (y1 - y0));
+    const fw = W / (x1 - x0), fh = H / (y1 - y0), s = stop.cover ? Math.max(fw, fh) * stop.cover : Math.min(fw, fh);
     return { x: mix(x0, x1, ax) + (0.5 - ax) * W / s, y: mix(y0, y1, ay) + (0.5 - ay) * H / s, s };
   }
 
@@ -206,6 +211,7 @@
       const edge = [c.x - W / 2 / c.s + gap, c.y - H / 2 / c.s + gap, c.x + W / 2 / c.s - gap, c.y + H / 2 / c.s - gap];
       const [x0, y0, x1, y1] = p.rect = ((tall && p.tall) || p.wide).map((v, i) => v ?? edge[i]);
       p.s = c.s;
+      if (p.portal) continue; // always as large as the screen
       p.node.style.width = `${(x1 - x0) * p.s}px`;
       p.node.style.height = `${(y1 - y0) * p.s}px`;
       if (p.pan) {
@@ -227,7 +233,7 @@
       road.push({ i, pan, from: length, to: (length += (i === 0 ? 0.25 : 0.6) * H + pan) });
       if (stops[i + 1]) {
         const path = flight(ends[i], stops[i + 1]);
-        road.push({ i, path, from: length, to: (length += clamp(path.S * 0.75, 1.2, 2.2) * H) });
+        road.push({ i, path, from: length, to: (length += clamp(path.S * 0.75, 1.2, STOPS[i + 1].cover ? 3.2 : 2.2) * H) });
       }
     });
     track.style.height = `${length + innerHeight}px`;
@@ -282,6 +288,7 @@
     if (glow !== lit) view.style.setProperty("--lit", lit = glow);
 
     for (const p of panels) {
+      if (p.portal) { lookThrough(p, place[p.layer], pos); continue; }
       const t = place[p.layer || "mid"], k = t.s / p.s, rest = Math.abs(k - 1) < 1e-4;
       let x = t.x + p.rect[0] * t.s, y = t.y + p.rect[1] * t.s;
       if (rest) { x = Math.round(x); y = Math.round(y); }
@@ -290,7 +297,7 @@
       const o = near(p.stop, p.fade ? 0.22 : 0.3);
       if (p.hideAt) { // the containers stay in the picture, only their labels fade
         p.node.style.setProperty("--near", o);
-        p.node.style.opacity = 1 - near(p.hideAt, 0.4);
+        p.node.style.opacity = (1 - near(p.hideAt, 0.4)) * smooth(1 - (pos - p.goneAt) / 0.12);
       } else p.node.style.opacity = o;
       if (p.fade) p.node.style.pointerEvents = o > 0.5 ? "" : "none";
     }
@@ -313,6 +320,32 @@
     const now = Math.round(pos);
     if (now !== active) setActive(now);
     if (!greeted && !tall && pos === 1 && !weight) { greeted = true; speak(); }
+  }
+
+  // The film stays close to screen size and the window opens over it, so it looks like a room behind the glass.
+  const walk = $("walk");
+  function lookThrough(p, t, pos) {
+    const rim = 0.16, [x0, y0, x1, y1] = p.rect; // rim: a strip of the lit window left as its frame
+    const l = t.x + (x0 + rim) * t.s, r = t.x + (x1 - rim) * t.s, u = t.y + (y0 + rim) * t.s, d = t.y + (y1 - rim) * t.s;
+    const seen = r > 0 && l < W && d > 0 && u < H, open = l <= 0 && u <= 0 && r >= W && d >= H;
+    const size = clamp(Math.max((r - l) / W, (d - u) / H)), light = smooth((size - 0.05) / 0.3), away = 1 - size;
+    p.node.style.visibility = seen ? "" : "hidden";
+    if (seen) {
+      p.node.style.clipPath = open ? "none" : `inset(${Math.max(0, u)}px ${Math.max(0, W - r)}px ${Math.max(0, H - d)}px ${Math.max(0, l)}px)`;
+      p.node.style.opacity = light;
+      walk.style.transform = `translate(${((l + r) / 2 - W / 2) * away}px,${((u + d) / 2 - H / 2) * away}px) scale(${mix(0.45, 1, size)})`;
+      p.node.style.setProperty("--near", smooth((Math.min((r - l) / W, (d - u) / H) - 0.97) / 0.06)); // words come once it is wide open
+    }
+    // nothing of the drawing is left on screen
+    for (const name in layers) layers[name].style.visibility = open && light === 1 ? "hidden" : "";
+    if (pos > p.stop - 2.2 && !walk.poster) { // fetched only by those who get this far
+      walk.poster = "assets/frontline/walk.webp";
+      walk.src = "assets/frontline/walk.mp4";
+      if (!still.matches) walk.preload = "auto";
+    }
+    const run = seen && light > 0 && !still.matches;
+    if (run && walk.paused) walk.play().catch(() => {});
+    else if (!run && !walk.paused) walk.pause();
   }
 
   function setActive(i) {

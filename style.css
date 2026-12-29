@@ -133,6 +133,21 @@ a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 1p
 .narrow .cargo small { display: none; }
 @container (max-height: 400px) and (max-width: 500px) { .cargo li { padding: 0.2em 0.5em; font-size: 0.75rem; } .cargo h2 { font-size: 1.5rem; } }
 
+/* the window at the end: a walk through the game, cut out by script.js */
+.portal { width: 100%; height: 100%; background: #14191a; color: var(--paper); cursor: pointer; }
+.portal video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.play {
+  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; cursor: auto;
+  padding: clamp(1.5rem, 7cqh, 4.5rem) max(20px, calc(7vw - var(--edge))); opacity: var(--near, 0);
+  background: linear-gradient(to top, rgb(12 16 18 / 0.88), rgb(12 16 18 / 0.45) 38%, rgb(12 16 18 / 0) 70%);
+}
+.play h2 { font-size: clamp(2.75rem, 9cqw, 7rem); font-weight: 700; line-height: 0.95; letter-spacing: -0.02em; }
+.play p { margin-top: 0.6rem; font-size: clamp(1.125rem, 2cqw, 1.5rem); }
+.play .button { margin-top: 0.6rem; padding: 0.5em 1.9em; background: var(--red); font-size: clamp(1.25rem, 2.2cqw, 1.625rem); }
+.play .button:hover { background: var(--paper); color: var(--navy); }
+.play .needs { font-size: 1rem; }
+.portal :focus-visible { outline-color: var(--paper); }
+
 /* Tobi */
 .hit { border: 0; padding: 0; background: none; cursor: pointer; border-radius: 45%; }
 #bubble {
@@ -191,5 +206,5 @@ a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 1p
 /* ---------- without JavaScript: plain document ---------- */
 html:not(.js) :is(#view, .bar) { position: static; height: auto; }
 html:not(.js) .panel { position: static; container-type: normal; padding: 1rem; color: var(--navy); opacity: 1; }
-html:not(.js) :is(.hit, .plank, .trunk, .certs, .cargo, .unseen, .cue) { display: none; }
+html:not(.js) :is(.hit, .plank, .trunk, .certs, .cargo, .unseen, .cue, .portal video) { display: none; }
 .noscript { padding: 1rem; }
