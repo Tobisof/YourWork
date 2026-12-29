@@ -1,0 +1,35 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,"><title>Frontline • Gra lokalna</title>
+<script type="module" crossorigin src="./assets/index-ixZN0xlL.js"></script>
+<link rel="stylesheet" crossorigin href="./assets/index-DLznzlWm.css">
+
+<body><canvas id="view"></canvas>
+<div id="loading" role="status"><img alt="" hidden><div><strong><i></i>FRONTLINE</strong><h2></h2><p>Wczytywanie</p><section><b></b></section></div></div>
+<script>addEventListener('loading',e=>{const l=document.querySelector('#loading');l.querySelector('b').style.transform='scaleX('+e.detail[0]+')';if(e.detail[1])l.querySelector('p').textContent=e.detail[1]});for(const k of ['error','unhandledrejection'])addEventListener(k,()=>{if(!window.started)document.querySelector('#loading p').textContent='Nie udało się wczytać gry. Odśwież stronę.'})</script>
+<main id="menu">
+<header><strong><i></i>FRONTLINE</strong><span>OPERATOR</span><small>● &nbsp; TRYB LOKALNY &nbsp; / &nbsp; 0.32</small><button class="speaker"></button><button class="wide"></button></header>
+<section id="left"><label>01 &nbsp; / &nbsp; ODDZIAŁ</label><h1>Operatorzy</h1>
+<div id="list"></div><button id="add">＋ &nbsp; Nowa postać</button><button id="remove" hidden>Usuń własną postać</button></section>
+<div id="preview"><button id="zoom">⊕ &nbsp; Zbliżenie</button><span>↔ &nbsp; Przeciągnij, aby obrócić</span></div>
+<section id="right"><label>02 &nbsp; / &nbsp; PERSONALIZACJA</label>
+<input id="name" maxlength="18" aria-label="Nazwa postaci">
+<div id="options"></div>
+<button id="save">Zapisz postać</button></section>
+<footer><div><label>GRA LOKALNA</label><b>1–4 graczy</b></div><div class="cams"><button id="fps">1. osoba</button><button id="tps">3. osoba</button></div><button id="start">USTAW MECZ <em>↗</em></button></footer>
+</main>
+<div id="setup" hidden>
+<div class="board">
+<div class="top"><label>FRONTLINE　 /　 GRA LOKALNA</label><span><button class="speaker"></button><button class="wide"></button><button id="close">←　Operatorzy</button></span></div>
+<h1>Ustawienia meczu</h1>
+<div class="columns"><div>
+<div class="divider"><label>01　 TRYB</label><div id="counts"></div></div>
+<div id="slots"></div><p id="devices"></p>
+</div><div>
+<div class="divider"><label>02　 MAPA</label><span id="mapid"></span></div>
+<div id="mapcard"><img id="photo" alt=""><div><button id="prev">‹</button><b id="mapname"></b><button id="next">›</button></div></div>
+<p id="desc"></p><div id="rule"></div><div id="tweaks"></div></div></div>
+<div id="keyboard">WASD · ruch　 Shift · bieg　 LPM · strzał　 PPM · celowanie　 E · zbierz / drzwi　 Q / 1 / 2 / kółko · zmień broń　 Q / E przytrzymaj · wychyl się　 R · przeładuj, przytrzymaj: magazynek　 C · kucnij / ślizg　 Spacja · skok / wspinaczka　 F · latarka　 G · granat błyskowy　 V · kamera　 H · napisy　 M · dźwięk　 P · pełny ekran　 Esc · pauza</div><div id="legend"></div>
+<div class="top"><span id="hint"></span><button id="launch">ROZPOCZNIJ　 ↗</button></div>
+</div></div>
+<div id="hud" hidden></div>
+<div id="note" role="status" hidden></div>
+<dialog id="done"><label id="round"></label><h1></h1><p></p><button id="again"></button><button id="mute"></button><button class="wide"></button><button id="back">Ustawienia meczu</button></dialog>
