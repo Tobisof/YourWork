@@ -21,4 +21,11 @@ const HOUSE_PROJECTS = [
     photo: "cover.webp",
     date: "December 2026",
   },
+  {
+    folder: "radosna",
+    title: "Radosna",
+    description: "A long house with a timber front, a glass gable and a library on the gallery. You can walk through it in the browser.",
+    photo: "cover.webp",
+    date: "December 2026",
+  },
 ];
