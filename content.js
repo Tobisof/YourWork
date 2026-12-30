@@ -56,13 +56,6 @@ const PROJECTS = [
     thumb: "assets/projects/ai_car_game.jpg",
     category: "experiments",
   },
-  {
-    title: "House Projects",
-    description: "Houses I model in 3D, inside and out, one page per project.",
-    link: "houses/",
-    thumb: "assets/projects/house-projects.svg",
-    category: "projects",
-  },
 ];
 
 const PROJECT_CATEGORIES = [
